@@ -1126,7 +1126,7 @@
       '<div class="grid-2">' +
         '<div class="field">' +
           '<label class="field-label">Responsável</label>' +
-          '<input type="text" data-role="acao-quem" placeholder="Responsável">' +
+          '<input type="text" data-role="acao-quem" placeholder="Responsável" list="gedResp" autocomplete="off">' +
         '</div>' +
         '<div class="field">' +
           '<label class="field-label">Prazo</label>' +
@@ -1156,7 +1156,17 @@
     return row;
   }
 
+  /* GED SST 1.15.0: no sistema, o Responsável sugere os usuários do GED (o lembrete de prazo chega direto na pessoa).
+     Continua aceitando qualquer texto (ex.: "Encarregado da frente"). */
+  function ensureResp() {
+    if (document.getElementById('gedResp')) return;
+    var dl = document.createElement('datalist'); dl.id = 'gedResp';
+    var lst = (window.GED_INSP && window.GED_INSP.responsaveis) || [];
+    lst.forEach(function (u) { var o = document.createElement('option'); o.value = u.username; if (u.rotulo) o.label = u.rotulo; dl.appendChild(o); });
+    document.body.appendChild(dl);
+  }
   function addAcao() {
+    ensureResp();
     var row = createAcaoRow();
     $('planoAcaoList').appendChild(row);
     return row;
